@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#008b86">
+  <title>PEN Staff Performance Portal</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="portal-shell" aria-label="PEN Staff Performance Portal">
+    <div class="portal-frame-clip">
+      <iframe
+        id="portalFrame"
+        title="PEN Staff Performance Portal application"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="clipboard-read; clipboard-write"
+        loading="eager">
+      </iframe>
+    </div>
+
+    <section id="loadingPanel" class="loading-panel" aria-live="polite">
+      <img src="assets/pen-logo.webp" alt="Practical Education Network" class="loading-logo">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Staff Performance Portal</h1>
+      <p>Opening the secure PEN portal…</p>
+      <p id="fallbackMessage" class="fallback-message" hidden>
+        The portal has not appeared yet. You can open the application directly using the link below.
+      </p>
+      <a id="directLink" class="direct-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        Open the portal in a new tab
+      </a>
+    </section>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      const config = window.PEN_PORTAL_CONFIG;
+      const frame = document.getElementById('portalFrame');
+      const loading = document.getElementById('loadingPanel');
+      const fallback = document.getElementById('fallbackMessage');
+      const directLink = document.getElementById('directLink');
+
+      if (!config || !config.appsScriptUrl) {
+        loading.querySelector('p').textContent = 'Portal configuration is missing. Please contact the PEN administrator.';
+        return;
+      }
+
+      let targetUrl;
+      try {
+        const url = new URL(config.appsScriptUrl);
+        url.searchParams.set(config.embedParameter || 'embed', config.embedValue || '1');
+        targetUrl = url.toString();
+      } catch (error) {
+        loading.querySelector('p').textContent = 'The portal address in config.js is invalid.';
+        return;
+      }
+
+      directLink.href = config.appsScriptUrl;
+      frame.addEventListener('load', function () {
+        loading.classList.add('is-hidden');
+      });
+      frame.src = targetUrl;
+
+      // A cross-origin frame cannot be inspected by this shell. The fallback
+      // simply gives staff a direct route if the embedded application is blocked.
+      window.setTimeout(function () {
+        if (!loading.classList.contains('is-hidden')) {
+          fallback.hidden = false;
+          directLink.hidden = false;
+        }
+      }, 16000);
+    })();
+  </script>
+</body>
+</html>
